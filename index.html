@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INACBGS Analytics Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--bg4:#21262d;--border:#30363d;--border2:#3a404a;--text:#e6edf3;--text2:#8b949e;--text3:#6e7681;--accent:#4f8ef7;--a2:#2ea043;--a3:#f85149;--a4:#d29922;--a5:#a371f7;--teal:#39d3c3;--r:10px;--rsm:6px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13px;min-height:100vh;overflow-x:hidden}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#0d1117,#131a26);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.hbrand{display:flex;align-items:center;gap:10px}
+.hlogo{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--a5));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}
+.htitle{font-size:15px;font-weight:700;letter-spacing:-.2px}
+.hsub{font-size:11px;color:var(--text3);margin-top:1px}
+.hact{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--rsm);border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;transition:all .15s}
+.btn:hover{background:var(--bg4);border-color:var(--text3)}
+.btn-p{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-p:hover{background:#3d7de8;border-color:#3d7de8}
+.btn svg{width:14px;height:14px}
+
+/* LAYOUT */
+.layout{display:flex;min-height:calc(100vh - 56px)}
+
+/* SIDEBAR */
+.sidebar{width:240px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;max-height:calc(100vh - 56px);position:sticky;top:56px}
+.sb-top{padding:14px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.sb-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3)}
+.clr-btn{font-size:11px;color:var(--accent);background:none;border:none;cursor:pointer;font-family:inherit;padding:0}
+.clr-btn:hover{text-decoration:underline}
+.fgroup{border-bottom:1px solid var(--border)}
+.fgh{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;cursor:pointer;user-select:none;transition:background .12s}
+.fgh:hover{background:var(--bg3)}
+.fhl{display:flex;align-items:center;gap:8px}
+.fdot{width:7px;height:7px;border-radius:50%;background:var(--border2);flex-shrink:0;transition:background .2s}
+.fgh.open .fdot{background:var(--accent)}
+.fgh span{font-size:12px;font-weight:600;color:var(--text)}
+.farr{width:14px;height:14px;color:var(--text3);transition:transform .2s;flex-shrink:0}
+.fgh.open .farr{transform:rotate(180deg)}
+.fgb{display:none;padding:6px 16px 12px}
+.fgb.open{display:block}
+.si{width:100%;padding:6px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);color:var(--text);font-size:12px;font-family:inherit;margin-bottom:8px;outline:none;transition:border-color .15s}
+.si:focus{border-color:var(--accent)}
+.si::placeholder{color:var(--text3)}
+.fopt{display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:var(--rsm);cursor:pointer;transition:background .1s}
+.fopt:hover{background:var(--bg3)}
+.fopt input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.fopt label{font-size:12px;cursor:pointer;color:var(--text2);flex:1}
+.fopt:hover label{color:var(--text)}
+.bcnt{font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);background:var(--bg4);padding:1px 5px;border-radius:20px}
+
+/* MAIN */
+.main{flex:1;min-width:0;padding:20px 24px;overflow-x:hidden}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:420px;gap:16px;color:var(--text3)}
+.ei{width:72px;height:72px;background:var(--bg3);border:1px solid var(--border);border-radius:18px;display:flex;align-items:center;justify-content:center}
+.ei svg{width:32px;height:32px}
+.empty h2{font-size:16px;font-weight:600;color:var(--text2)}
+.empty p{font-size:13px;text-align:center;max-width:280px}
+
+/* FILTER CHIPS */
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.fchip{display:inline-flex;align-items:center;gap:5px;padding:4px 8px 4px 10px;background:rgba(79,142,247,.12);border:1px solid rgba(79,142,247,.3);border-radius:20px;font-size:11px;color:var(--accent);font-weight:500}
+.fchip-k{color:var(--text3);margin-right:2px}
+.fchip button{background:none;border:none;cursor:pointer;color:rgba(79,142,247,.6);font-size:14px;line-height:1;padding:0;display:flex;align-items:center}
+.fchip button:hover{color:var(--a3)}
+
+/* METRIC CARDS */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:20px}
+.mc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;position:relative;overflow:hidden;transition:border-color .15s,transform .15s}
+.mc:hover{border-color:var(--border2);transform:translateY(-1px)}
+.mc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.02),transparent 60%);pointer-events:none}
+.mc-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:14px}
+.mc .lbl{font-size:11px;color:var(--text3);margin-bottom:4px;font-weight:500}
+.mc .val{font-size:17px;font-weight:700;color:var(--text);letter-spacing:-.5px;line-height:1.1}
+.mc .sub{font-size:10px;color:var(--text3);margin-top:4px;font-family:'DM Mono',monospace}
+.mc-bar{position:absolute;top:0;left:0;right:0;height:2px;border-radius:2px 2px 0 0}
+
+/* TABS */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:18px}
+.tab{padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;color:var(--text3);transition:color .15s;margin-bottom:-1px;font-family:inherit;background:none;border-top:none;border-left:none;border-right:none}
+.tab:hover{color:var(--text2)}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* SELECTOR CHIPS */
+.selrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.sel-lbl{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-right:4px;white-space:nowrap}
+.schip{font-size:11px;padding:4px 11px;border-radius:20px;border:1px solid var(--border);cursor:pointer;background:var(--bg3);color:var(--text2);font-family:inherit;font-weight:500;transition:all .12s}
+.schip:hover{border-color:var(--border2);color:var(--text)}
+.schip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* CHART PANELS */
+.cp{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.ch-left{flex:1;min-width:0}
+.ct{font-size:13px;font-weight:600;color:var(--text)}
+.cs{font-size:11px;color:var(--text3);margin-top:2px}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:640px){.cgrid{grid-template-columns:1fr}}
+.cw{position:relative;width:100%}
+
+/* ── CHART TYPE SWITCHER ── */
+.ct-switcher{display:flex;gap:3px;align-items:center;flex-shrink:0}
+.ct-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:var(--rsm);border:1px solid var(--border);background:var(--bg3);cursor:pointer;color:var(--text3);transition:all .12s;font-size:13px;padding:0;font-family:inherit}
+.ct-btn:hover{background:var(--bg4);border-color:var(--border2);color:var(--text)}
+.ct-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ct-btn title{display:none}
+
+/* TABLES */
+.ptw{overflow-x:auto}
+.pt{width:100%;border-collapse:collapse;font-size:12px}
+.pt th{text-align:left;font-weight:600;font-size:11px;color:var(--text3);border-bottom:1px solid var(--border);padding:8px 12px;background:var(--bg3);white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.pt td{padding:7px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--text2)}
+.pt tr:last-child td{border-bottom:none}
+.pt tbody tr:hover td{background:var(--bg3)}
+.pt td.r{text-align:right;font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text)}
+.pt td.b{font-weight:600;color:var(--text)}
+.pt td.wrap{white-space:normal;max-width:160px;line-height:1.5;word-break:break-all;font-size:11px}
+.pt tfoot td{font-weight:700;border-top:2px solid var(--border2);background:var(--bg3);color:var(--text);font-family:'DM Mono',monospace;font-size:11.5px}
+.pos{color:#2ea043!important}.neg{color:var(--a3)!important}.neu{color:var(--a4)!important}
+
+/* SECURITY BADGES */
+.slb{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;font-family:'DM Mono',monospace;white-space:nowrap}
+.slgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.slcard{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:14px 14px 14px 18px;position:relative;overflow:hidden;transition:border-color .15s,transform .15s}
+.slcard:hover{transform:translateY(-1px);border-color:var(--border2)}
+.sl-stripe{position:absolute;top:0;left:0;width:3px;bottom:0}
+.slcard .sl-lv{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.slcard .sl-num{font-size:28px;font-weight:700;font-family:'DM Mono',monospace;line-height:1}
+.slcard .sl-pct{font-size:11px;font-family:'DM Mono',monospace;opacity:.6;margin-left:4px}
+.slcard .sl-detail{font-size:11px;color:var(--text3);margin-top:8px;display:flex;flex-direction:column;gap:3px}
+.slcard .sl-detail span{display:flex;justify-content:space-between}
+.slcard .sl-detail strong{font-family:'DM Mono',monospace;font-size:10.5px}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="hbrand">
+    <div class="hlogo">IN</div>
+    <div><div class="htitle">INACBGS Analytics</div><div class="hsub">Dashboard Klaim &amp; Tarif</div></div>
+  </div>
+  <div class="hact">
+    <input type="file" id="fi" accept=".txt,.tsv,.csv" style="display:none">
+    <button class="btn" onclick="document.getElementById('fi').click()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 10V2m0 0L5 5m3-3 3 3M2 11v2a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-2"/></svg>Upload TXT
+    </button>
+    <button class="btn btn-p" onclick="loadDemo()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M1 5h14M5 5v10"/></svg>Coba Demo
+    </button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar" style="display:none">
+    <div class="sb-top">
+      <span class="sb-lbl">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:4px"><path d="M2 4h12M4 8h8M6 12h4"/></svg>Filter
+      </span>
+      <button class="clr-btn" onclick="clearAll()">Hapus semua</button>
+    </div>
+    <div id="fgroups"></div>
+  </aside>
+
+  <main class="main">
+    <div class="empty" id="empty">
+      <div class="ei"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" color="#8b949e"><rect x="4" y="4" width="24" height="24" rx="3"/><path d="M4 10h24M10 10v18"/><path d="M14 16h10M14 20h7M14 24h5"/></svg></div>
+      <h2>Belum ada data</h2>
+      <p>Upload file INACBGS (.txt) atau klik Coba Demo</p>
+      <button class="btn btn-p" style="margin-top:4px" onclick="loadDemo()">Coba Demo</button>
+    </div>
+
+    <div id="content" style="display:none">
+      <div class="fchips" id="achips"></div>
+      <div class="metrics" id="marea"></div>
+
+      <div class="tabs">
+        <button class="tab on"  onclick="sw('grafik',this)">📊 Grafik</button>
+        <button class="tab"     onclick="sw('pivot',this)">📋 Pivot</button>
+        <button class="tab"     onclick="sw('security',this)">🔒 Security Level</button>
+        <button class="tab"     onclick="sw('detail',this)">📄 Detail Klaim</button>
+      </div>
+
+      <!-- TAB GRAFIK -->
+      <div id="tab-grafik">
+        <div class="selrow"><span class="sel-lbl">Dimensi</span><div id="dimsel" style="display:contents"></div></div>
+        <div class="selrow" style="margin-bottom:16px"><span class="sel-lbl">Metrik</span><div id="metsel" style="display:contents"></div></div>
+
+        <!-- PANEL 1: Utama -->
+        <div class="cp">
+          <div class="ch">
+            <div class="ch-left">
+              <div class="ct" id="title-c1">Total Tarif per Dimensi</div>
+              <div class="cs">Nilai kumulatif berdasarkan pilihan dimensi &amp; metrik</div>
+            </div>
+            <div class="ct-switcher" id="sw-c1"></div>
+          </div>
+          <div class="cw" style="height:260px"><canvas id="c1"></canvas></div>
+        </div>
+
+        <!-- PANEL 2+3: Distribusi & LOS -->
+        <div class="cgrid">
+          <div class="cp" style="margin-bottom:0">
+            <div class="ch">
+              <div class="ch-left"><div class="ct">Distribusi Kelas Rawat</div><div class="cs">Jumlah klaim per kelas</div></div>
+              <div class="ct-switcher" id="sw-c2"></div>
+            </div>
+            <div class="cw" style="height:200px"><canvas id="c2"></canvas></div>
+          </div>
+          <div class="cp" style="margin-bottom:0">
+            <div class="ch">
+              <div class="ch-left"><div class="ct">Rata-rata LOS</div><div class="cs">Length of Stay per dimensi</div></div>
+              <div class="ct-switcher" id="sw-c3"></div>
+            </div>
+            <div class="cw" style="height:200px"><canvas id="c3"></canvas></div>
+          </div>
+        </div>
+
+        <!-- PANEL 4: Perbandingan Tarif -->
+        <div class="cp" style="margin-top:14px">
+          <div class="ch">
+            <div class="ch-left"><div class="ct">Tarif INACBG vs Tarif RS</div><div class="cs">Perbandingan kumulatif per dimensi</div></div>
+            <div class="ct-switcher" id="sw-c4"></div>
+          </div>
+          <div class="cw" style="height:260px"><canvas id="c4"></canvas></div>
+        </div>
+      </div>
+
+      <!-- TAB PIVOT -->
+      <div id="tab-pivot" style="display:none">
+        <div class="selrow" style="margin-bottom:14px"><span class="sel-lbl">Dimensi Pivot</span><div id="pvdimsel" style="display:contents"></div></div>
+        <div class="cp"><div class="ptw"><table class="pt"><thead id="pvth"></thead><tbody id="pvtb"></tbody><tfoot id="pvtf"></tfoot></table></div></div>
+      </div>
+
+      <!-- TAB SECURITY -->
+      <div id="tab-security" style="display:none">
+        <div class="slgrid" id="sl-cards"></div>
+        <div class="cgrid">
+          <div class="cp" style="margin-bottom:0">
+            <div class="ch">
+              <div class="ch-left"><div class="ct">Klaim per Security Level</div><div class="cs">Total jumlah kasus</div></div>
+              <div class="ct-switcher" id="sw-cs1"></div>
+            </div>
+            <div class="cw" style="height:220px"><canvas id="cs1"></canvas></div>
+          </div>
+          <div class="cp" style="margin-bottom:0">
+            <div class="ch">
+              <div class="ch-left"><div class="ct">Rata-rata LOS per Security Level</div><div class="cs">Length of Stay rata-rata</div></div>
+              <div class="ct-switcher" id="sw-cs2"></div>
+            </div>
+            <div class="cw" style="height:220px"><canvas id="cs2"></canvas></div>
+          </div>
+        </div>
+        <div class="cp" style="margin-top:14px">
+          <div class="ch">
+            <div class="ch-left"><div class="ct">Tarif INACBG vs Tarif RS per Security Level</div><div class="cs">Perbandingan total tarif</div></div>
+            <div class="ct-switcher" id="sw-cs3"></div>
+          </div>
+          <div class="cw" style="height:240px"><canvas id="cs3"></canvas></div>
+        </div>
+        <div class="cp">
+          <div class="ch"><div class="ch-left"><div class="ct">Ringkasan Security Level</div><div class="cs">Detail klaim, tarif, dan LOS per level</div></div></div>
+          <div class="ptw"><table class="pt"><thead id="slth"></thead><tbody id="sltb"></tbody><tfoot id="sltf"></tfoot></table></div>
+        </div>
+      </div>
+
+      <!-- TAB DETAIL -->
+      <div id="tab-detail" style="display:none">
+        <div class="cp"><div class="ptw"><table class="pt"><thead id="detth"></thead><tbody id="dettb"></tbody></table></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+Chart.register(ChartDataLabels);
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let allData=[], filters={}, activeDim='KELAS_RAWAT', activeMet='TARIF_INACBG', pvDim='KELAS_RAWAT';
+const charts={};
+
+// Chart type state per panel id
+const chartTypes={
+  c1:'bar', c2:'doughnut', c3:'bar', c4:'bar',
+  cs1:'bar', cs2:'bar', cs3:'bar'
+};
+
+// Available types per panel (label, type, icon emoji)
+const PANEL_TYPES={
+  c1: [['Bar','bar','▬'],['Line','line','📈'],['Area','area','🏔'],['Pie','pie','🥧'],['Doughnut','doughnut','🍩'],['Radar','radar','🕸'],['PolarArea','polarArea','🎯']],
+  c2: [['Doughnut','doughnut','🍩'],['Pie','pie','🥧'],['Bar','bar','▬'],['PolarArea','polarArea','🎯']],
+  c3: [['Bar','bar','▬'],['Line','line','📈'],['Area','area','🏔'],['Radar','radar','🕸']],
+  c4: [['Bar','bar','▬'],['Line','line','📈'],['Area','area','🏔'],['Radar','radar','🕸']],
+  cs1:[['Bar','bar','▬'],['Line','line','📈'],['Pie','pie','🥧'],['Doughnut','doughnut','🍩'],['PolarArea','polarArea','🎯']],
+  cs2:[['Bar','bar','▬'],['Line','line','📈'],['Radar','radar','🕸']],
+  cs3:[['Bar','bar','▬'],['Line','line','📈'],['Area','area','🏔'],['Radar','radar','🕸']],
+};
+
+const PAL=['#4f8ef7','#2ea043','#f85149','#d29922','#a371f7','#39d3c3','#f778ba','#8b949e'];
+const SL_COLOR={I:'#2ea043',II:'#d29922',III:'#f85149',IV:'#a371f7',V:'#39d3c3'};
+const SL_ORD=['I','II','III','IV','V'];
+
+const FDEF=[
+  {key:'KELAS_RS',label:'Kelas RS'},{key:'KELAS_RAWAT',label:'Kelas Rawat'},
+  {key:'KODE_TARIF',label:'Kode Tarif'},{key:'cmg',label:'CMG'},
+  {key:'case type',label:'Tipe Kasus'},{key:'security type',label:'Tipe Jaminan'},
+  {key:'_SEX_LBL',label:'Jenis Kelamin'},{key:'_STATUS_LBL',label:'Status Pulang'},
+  {key:'_SECLEVEL',label:'Security Level'},{key:'DPJP',label:'DPJP',search:true},
+];
+const CAT=['KELAS_RAWAT','KELAS_RS','KODE_TARIF','cmg','case type','security type','_SEX_LBL','_STATUS_LBL','_SECLEVEL','DPJP'];
+const NUM=['TARIF_INACBG','TARIF_RS','TOTAL_TARIF','LOS','UMUR_TAHUN','ICU_LOS'];
+const LBL={KELAS_RAWAT:'Kelas Rawat',KELAS_RS:'Kelas RS',KODE_TARIF:'Kode Tarif',cmg:'CMG','case type':'Tipe Kasus','security type':'Tipe Jaminan',_SEX_LBL:'Jenis Kelamin',_STATUS_LBL:'Status Pulang',_SECLEVEL:'Security Level',DPJP:'DPJP',TARIF_INACBG:'Tarif INACBG',TARIF_RS:'Tarif RS',TOTAL_TARIF:'Total Tarif',LOS:'LOS (hari)',UMUR_TAHUN:'Usia',ICU_LOS:'LOS ICU'};
+const lbl=k=>LBL[k]||k;
+
+// ── BUILD CHART TYPE SWITCHERS ────────────────────────────────────────────────
+function buildSwitcher(panelId, onChangeFn){
+  const el=document.getElementById('sw-'+panelId);
+  if(!el)return;
+  el.innerHTML='';
+  const types=PANEL_TYPES[panelId]||[];
+  types.forEach(([label,type,icon])=>{
+    const b=document.createElement('button');
+    b.className='ct-btn'+(chartTypes[panelId]===type?' on':'');
+    b.textContent=icon;
+    b.title=label;
+    b.setAttribute('aria-label','Ganti ke grafik '+label);
+    b.onclick=()=>{
+      chartTypes[panelId]=type;
+      el.querySelectorAll('.ct-btn').forEach(x=>x.classList.toggle('on',x===b));
+      onChangeFn(type);
+    };
+    el.appendChild(b);
+  });
+}
+
+// ── PARSE ─────────────────────────────────────────────────────────────────────
+function parseTSV(txt){
+  const lines=txt.trim().split('\n');
+  const hdr=lines[0].split('\t').map(h=>h.trim().replace(/^"|"$/g,''));
+  return lines.slice(1).filter(l=>l.trim()).map(line=>{
+    const vals=splitLine(line);
+    const row={};
+    hdr.forEach((h,i)=>{
+      let v=(vals[i]||'').trim().replace(/^"|"$/g,'');
+      const n=parseFloat(v.replace(/,/g,''));
+      row[h]=(isNaN(n)||v===''||v==='-'||v==='None')?v:n;
+    });
+    row._SEX_LBL=row.SEX==1?'Laki-laki':row.SEX==2?'Perempuan':'?';
+    row._STATUS_LBL={1:'Pulang Sembuh',2:'Pindah RS',3:'APS',4:'Meninggal'}[row.DISCHARGE_STATUS]||'Lain';
+    let sl=String(row['security type']||'').trim().replace(/[^IVX]/gi,'').toUpperCase();
+    if(!sl){const m=String(row.INACBG||'').match(/-([IVX]+)$/i);sl=m?m[1].toUpperCase():'';}
+    row._SECLEVEL=sl||'?';
+    const dRaw=String(row.DIAGLIST||'').replace(/^"|"$/g,'').trim();
+    const diags=dRaw==='-'||dRaw===''?[]:dRaw.split(';').map(s=>s.trim()).filter(Boolean);
+    row._DIAG_UTAMA=diags[0]||'-';row._DIAG_SEK1=diags[1]||'-';row._DIAG_SEK2=diags[2]||'-';
+    const pRaw=String(row.PROCLIST||'').replace(/^"|"$/g,'').trim();
+    const procs=pRaw==='-'||pRaw===''?[]:pRaw.split(';').map(s=>s.trim()).filter(Boolean);
+    row._PROC1=procs[0]||'-';row._PROC2=procs[1]||'-';row._PROC3=procs[2]||'-';
+    return row;
+  });
+}
+function splitLine(line){
+  const res=[];let cur='',inQ=false;
+  for(const c of line){if(c==='"'){inQ=!inQ}else if(c==='\t'&&!inQ){res.push(cur);cur=''}else{cur+=c}}
+  res.push(cur);return res;
+}
+
+document.getElementById('fi').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=ev=>{allData=parseTSV(ev.target.result);init()};r.readAsText(f);
+});
+
+// ── DEMO ──────────────────────────────────────────────────────────────────────
+function loadDemo(){
+  const K=['1','2','3'],RS=['D','C','B'],CMG=['A','K','U','P'],T=['4','2','1'],SL=['I','II','III','IV','V'];
+  const DESC={A:'Infeksi Bakteri',K:'Gangguan Pencernaan',U:'Penyakit THT',P:'Prosedur Bedah'};
+  const DPJP=['dr. Budi Santoso Sp.PD','dr. Sari Dewi Sp.B','dr. Andi Wijaya Sp.JP','dr. Rini Lestari Sp.A'];
+  const DIAG=['A01.0','K30','I84.2','D10.6','R13','D64.9','J18.9','I10','E11.9','K92.1'];
+  const PROC=['90.59','99.18','87.44','49.46','89.52','93.96','99.04','88.12','01.39','55.23'];
+  allData=[];
+  for(let i=0;i<120;i++){
+    const c=CMG[i%4],kr=K[i%3],rs=RS[i%3],sl=SL[i%5];
+    const d1=DIAG[i%10],d2=DIAG[(i+3)%10],d3=i%3===0?DIAG[(i+6)%10]:'';
+    const p1=PROC[i%10],p2=PROC[(i+2)%10],p3=i%4===0?PROC[(i+5)%10]:'';
+    allData.push({
+      NAMA_PASIEN:'Pasien '+(i+1),MRN:100000+i,SEP:'SEP'+(200000+i),
+      KELAS_RAWAT:kr,KELAS_RS:rs,KODE_TARIF:'DS',
+      cmg:c,'case type':T[i%3],'security type':sl,
+      SEX:(i%2)+1,_SEX_LBL:i%2===0?'Laki-laki':'Perempuan',
+      DISCHARGE_STATUS:1,_STATUS_LBL:'Pulang Sembuh',DPJP:DPJP[i%4],
+      ADMISSION_DATE:'01/03/2024',DISCHARGE_DATE:'05/03/2024',
+      DIAGLIST:[d1,d2,d3].filter(Boolean).join(';'),
+      PROCLIST:[p1,p2,p3].filter(Boolean).join(';'),
+      DESKRIPSI_INACBG:DESC[c]||'Lain',INACBG:`${c}-4-14-${sl}`,
+      LOS:1+Math.round(Math.random()*9),ICU_LOS:i%10===0?Math.round(Math.random()*3):0,
+      UMUR_TAHUN:20+Math.round(Math.random()*55),
+      TARIF_INACBG:1000000+Math.round(Math.random()*5000000),
+      TARIF_RS:900000+Math.round(Math.random()*6000000),
+      TOTAL_TARIF:1000000+Math.round(Math.random()*5000000),
+      _SEX_LBL:i%2===0?'Laki-laki':'Perempuan',_STATUS_LBL:'Pulang Sembuh',
+      _SECLEVEL:sl,_DIAG_UTAMA:d1,_DIAG_SEK1:d2,_DIAG_SEK2:d3||'-',
+      _PROC1:p1,_PROC2:p2,_PROC3:p3||'-',
+    });
+  }
+  init();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+function init(){
+  filters={};
+  document.getElementById('empty').style.display='none';
+  document.getElementById('sidebar').style.display='flex';
+  document.getElementById('content').style.display='block';
+  buildSidebar();
+  buildChips('dimsel',CAT,()=>activeDim,v=>{activeDim=v;render()});
+  buildChips('metsel',NUM,()=>activeMet,v=>{activeMet=v;render()},true);
+  buildChips('pvdimsel',CAT,()=>pvDim,v=>{pvDim=v;renderPivot()});
+  // Build switchers for each panel
+  const fd=getFilt();
+  buildSwitcher('c1',t=>{chartTypes.c1=t;drawC1(fd)});
+  buildSwitcher('c2',t=>{chartTypes.c2=t;drawC2(fd)});
+  buildSwitcher('c3',t=>{chartTypes.c3=t;drawC3(fd)});
+  buildSwitcher('c4',t=>{chartTypes.c4=t;drawC4(fd)});
+  buildSwitcher('cs1',t=>{chartTypes.cs1=t;if(document.querySelector('.tab.on')?.getAttribute('onclick')?.includes('security'))renderSecurity(getFilt())});
+  buildSwitcher('cs2',t=>{chartTypes.cs2=t;if(document.querySelector('.tab.on')?.getAttribute('onclick')?.includes('security'))renderSecurity(getFilt())});
+  buildSwitcher('cs3',t=>{chartTypes.cs3=t;if(document.querySelector('.tab.on')?.getAttribute('onclick')?.includes('security'))renderSecurity(getFilt())});
+  render();
+}
+
+// ── SIDEBAR ───────────────────────────────────────────────────────────────────
+function buildSidebar(){
+  const fg=document.getElementById('fgroups');fg.innerHTML='';
+  FDEF.forEach(def=>{
+    if(!allData[0]||!(def.key in allData[0]))return;
+    const vals=[...new Set(allData.map(r=>String(r[def.key]||'')))].filter(v=>v&&v!=='None'&&v!==''&&v!=='-'&&v!=='?').sort();
+    if(!vals.length)return;
+    const div=document.createElement('div');div.className='fgroup';
+    const head=document.createElement('div');head.className='fgh open';
+    head.innerHTML=`<div class="fhl"><div class="fdot"></div><span>${def.label}</span></div><svg class="farr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg>`;
+    const body=document.createElement('div');body.className='fgb open';
+    head.onclick=()=>{head.classList.toggle('open');body.classList.toggle('open')};
+    if(def.search){
+      const si=document.createElement('input');si.className='si';si.type='text';si.placeholder='Cari '+def.label+'…';
+      si.oninput=()=>{body.querySelectorAll('.fopt').forEach(el=>{el.style.display=el.dataset.v.toLowerCase().includes(si.value.toLowerCase())?'flex':'none'})};
+      body.appendChild(si);
+    }
+    vals.forEach(v=>{
+      const cnt=allData.filter(r=>String(r[def.key]||'')===v).length;
+      const row=document.createElement('div');row.className='fopt';row.dataset.v=v;
+      const cbid='cb_'+def.key+'_'+v.replace(/\W/g,'_');
+      const cb=document.createElement('input');cb.type='checkbox';cb.id=cbid;
+      const lb=document.createElement('label');lb.htmlFor=cbid;
+      if(def.key==='_SECLEVEL'&&SL_COLOR[v]){
+        const color=SL_COLOR[v];
+        lb.innerHTML=`<span class="slb" style="background:${color}18;color:${color};border:1px solid ${color}40">Level ${v}</span>`;
+      } else {lb.textContent=v}
+      const cn=document.createElement('span');cn.className='bcnt';cn.textContent=cnt;
+      cb.onchange=()=>{
+        if(!filters[def.key])filters[def.key]=new Set();
+        cb.checked?filters[def.key].add(v):filters[def.key].delete(v);
+        if(!filters[def.key].size)delete filters[def.key];
+        renderFChips();render();
+      };
+      row.append(cb,lb,cn);body.appendChild(row);
+    });
+    div.append(head,body);fg.appendChild(div);
+  });
+}
+function clearAll(){
+  filters={};
+  document.querySelectorAll('.fopt input[type=checkbox]').forEach(cb=>cb.checked=false);
+  renderFChips();render();
+}
+function renderFChips(){
+  const ac=document.getElementById('achips');ac.innerHTML='';
+  Object.entries(filters).forEach(([key,set])=>{
+    const def=FDEF.find(d=>d.key===key)||{label:lbl(key)};
+    set.forEach(v=>{
+      const ch=document.createElement('div');ch.className='fchip';
+      ch.innerHTML=`<span class="fchip-k">${def.label}:</span>${v}`;
+      const btn=document.createElement('button');btn.textContent='✕';
+      btn.onclick=()=>{
+        set.delete(v);if(!set.size)delete filters[key];
+        const cb=document.getElementById('cb_'+key+'_'+v.replace(/\W/g,'_'));if(cb)cb.checked=false;
+        renderFChips();render();
+      };
+      ch.appendChild(btn);ac.appendChild(ch);
+    });
+  });
+}
+function buildChips(id,cols,getA,setter,isMet=false){
+  const el=document.getElementById(id);el.innerHTML='';
+  cols.filter(c=>allData[0]&&c in allData[0]).forEach(c=>{
+    const b=document.createElement('button');
+    b.className='schip'+(c===getA()?' on':'');b.textContent=lbl(c);
+    b.onclick=()=>{setter(c);el.querySelectorAll('.schip').forEach(x=>x.classList.toggle('on',x===b))};
+    el.appendChild(b);
+  });
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function getFilt(){return allData.filter(r=>Object.entries(filters).every(([k,set])=>!set||!set.size||set.has(String(r[k]||''))))}
+function grp(rows,dim,met){
+  const m={};
+  rows.forEach(r=>{
+    const k=String(r[dim]||'?');if(k==='None'||k===''||k==='-')return;
+    if(!m[k]){m[k]={sum:0,cnt:0}}
+    const v=parseFloat(r[met]);if(!isNaN(v)){m[k].sum+=v}m[k].cnt++;
+  });
+  const keys=Object.keys(m).sort();
+  return{keys,sums:keys.map(k=>Math.round(m[k].sum)),avgs:keys.map(k=>m[k].cnt?+(m[k].sum/m[k].cnt).toFixed(2):0),counts:keys.map(k=>m[k].cnt)};
+}
+function fmtRp(n){n=Math.round(n);if(n>=1e9)return'Rp '+(n/1e9).toFixed(2)+'M';if(n>=1e6)return'Rp '+(n/1e6).toFixed(1)+'Jt';if(n>=1e3)return'Rp '+(n/1e3).toFixed(0)+'rb';return'Rp '+n}
+function isTarif(c){return c&&(c.includes('TARIF')||c==='TOTAL_TARIF')}
+function fmtA(v,col){return isTarif(col)?fmtRp(v):Number.isInteger(v)?v.toLocaleString('id-ID'):parseFloat(v).toFixed(1)}
+function dc(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+const GC='rgba(255,255,255,0.06)',TC='#6e7681';
+
+// Build dataset(s) based on chart type
+function makeDataset(type, label, data, color, borderColor, idx=0){
+  const isCircular=['pie','doughnut','polarArea'].includes(type);
+  const isRadar=type==='radar';
+  const isLine=type==='line'||type==='area';
+  if(isCircular){
+    return{label,data,backgroundColor:data.map((_,i)=>PAL[i%PAL.length]+'cc'),borderWidth:0,hoverBorderWidth:2,hoverBorderColor:'#fff'};
+  }
+  if(isRadar){
+    return{label,data,backgroundColor:color+'33',borderColor:color,borderWidth:2,pointBackgroundColor:color,pointRadius:4};
+  }
+  if(isLine){
+    return{label,data,borderColor:color,backgroundColor:color+(type==='area'?'33':'22'),fill:type==='area',tension:.35,pointRadius:4,pointHoverRadius:6,borderWidth:2};
+  }
+  // bar default
+  return{label,data,backgroundColor:isCircular?data.map((_,i)=>PAL[i%PAL.length]+'cc'):(color+'cc'),borderColor:color,borderWidth:1,borderRadius:5,borderSkipped:false};
+}
+
+function dlPlugin(col,suffix=''){
+  return{display:true,anchor:'end',align:'top',offset:3,clip:false,
+    font:{size:9.5,weight:'600',family:'DM Mono, monospace'},
+    color:'rgba(230,237,243,0.85)',
+    formatter:v=>fmtA(v,col)+(suffix?' '+suffix:'')};
+}
+
+function chartOpts(type, col, keys, isDouble=false){
+  const isCircular=['pie','doughnut','polarArea'].includes(type);
+  const isRadar=type==='radar';
+  if(isCircular||isRadar){
+    return{responsive:true,maintainAspectRatio:false,layout:{padding:isCircular?10:20},
+      plugins:{legend:{display:true,position:'bottom',labels:{font:{size:10},color:TC,boxWidth:8,padding:10}},
+        datalabels:{display:isCircular,color:'#fff',font:{size:10,weight:'700',family:'DM Mono, monospace'},
+          formatter:(v,ctx)=>{const total=ctx.dataset.data.reduce((a,b)=>a+b,0)||1;const p=Math.round(v/total*100);return p>=6?(p+'%\n'+fmtA(v,col)):'';},textAlign:'center'}}};
+  }
+  return{responsive:true,maintainAspectRatio:false,layout:{padding:{top:isDouble?32:28,right:8}},
+    plugins:{legend:{display:isDouble,position:'top',labels:{font:{size:11},color:TC,boxWidth:10,padding:14}},
+      datalabels:dlPlugin(col)},
+    scales:{x:{grid:{display:false},ticks:{maxRotation:30,font:{size:10},color:TC}},
+      y:{grid:{color:GC},ticks:{callback:v=>isTarif(col)?fmtRp(v):v.toLocaleString(),font:{size:10},color:TC},border:{display:false}}}};
+}
+
+// ── DRAW INDIVIDUAL CHARTS ────────────────────────────────────────────────────
+function drawC1(fd){
+  const t=chartTypes.c1;
+  const{keys,sums}=grp(fd,activeDim,activeMet);
+  document.getElementById('title-c1').textContent=lbl(activeMet)+' per '+lbl(activeDim);
+  dc('c1');
+  charts['c1']=new Chart(document.getElementById('c1'),{
+    type:t==='area'?'line':t,
+    data:{labels:keys,datasets:[makeDataset(t,lbl(activeMet),sums,PAL[0],PAL[0])]},
+    options:chartOpts(t,activeMet,keys)
+  });
+}
+
+function drawC2(fd){
+  const t=chartTypes.c2;
+  const{keys,counts}=grp(fd,'KELAS_RAWAT','LOS');
+  dc('c2');
+  const isBar=t==='bar';
+  const colorsArr=keys.map((_,i)=>PAL[i%PAL.length]);
+  charts['c2']=new Chart(document.getElementById('c2'),{
+    type:t==='area'?'line':t,
+    data:{labels:keys,datasets:[{
+      label:'Jumlah Klaim',data:counts,
+      backgroundColor:isBar?colorsArr.map(c=>c+'cc'):colorsArr.map(c=>c+'cc'),
+      borderColor:isBar?colorsArr:colorsArr,
+      borderWidth:isBar?1:0,borderRadius:isBar?5:0,borderSkipped:false,
+      hoverBorderWidth:2,hoverBorderColor:'#fff'
+    }]},
+    options:isBar?{responsive:true,maintainAspectRatio:false,layout:{padding:{top:26,right:8}},
+      plugins:{legend:{display:false},datalabels:{display:true,anchor:'end',align:'top',offset:2,clip:false,font:{size:10,weight:'700',family:'DM Mono, monospace'},color:'rgba(230,237,243,0.85)',formatter:v=>v}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:10},color:TC}},y:{grid:{color:GC},ticks:{font:{size:10},color:TC},border:{display:false}}}}
+    :chartOpts(t,'cnt',keys)
+  });
+}
+
+function drawC3(fd){
+  const t=chartTypes.c3;
+  const{keys,avgs}=grp(fd,activeDim,'LOS');
+  dc('c3');
+  charts['c3']=new Chart(document.getElementById('c3'),{
+    type:t==='area'?'line':t,
+    data:{labels:keys,datasets:[makeDataset(t,'Avg LOS',avgs,'#2ea043','#2ea043')]},
+    options:{...chartOpts(t,'los',keys),
+      plugins:{...chartOpts(t,'los',keys).plugins,
+        datalabels:{display:true,anchor:'end',align:'top',offset:2,clip:false,font:{size:9.5,weight:'600',family:'DM Mono, monospace'},color:'rgba(230,237,243,0.85)',formatter:v=>v+' hr'}}}
+  });
+}
+
+function drawC4(fd){
+  const t=chartTypes.c4;
+  const{keys,sums:si}=grp(fd,activeDim,'TARIF_INACBG');
+  const{sums:sr}=grp(fd,activeDim,'TARIF_RS');
+  dc('c4');
+  charts['c4']=new Chart(document.getElementById('c4'),{
+    type:t==='area'?'line':t,
+    data:{labels:keys,datasets:[
+      makeDataset(t,'Tarif INACBG',si,'#4f8ef7','#4f8ef7',0),
+      makeDataset(t,'Tarif RS',sr,'#f85149','#f85149',1)
+    ]},
+    options:chartOpts(t,'TARIF_INACBG',keys,true)
+  });
+}
+
+// ── RENDER ALL ────────────────────────────────────────────────────────────────
+function render(){
+  const fd=getFilt();
+  renderMetrics(fd);
+  drawC1(fd);drawC2(fd);drawC3(fd);drawC4(fd);
+  renderDetail(fd);
+  const at=document.querySelector('.tab.on');
+  if(at){
+    const t=at.getAttribute('onclick').match(/'(\w+)'/)[1];
+    if(t==='pivot')renderPivot();
+    if(t==='security')renderSecurity(fd);
+  }
+}
+
+function renderMetrics(fd){
+  const ma=document.getElementById('marea');ma.innerHTML='';
+  const ti=fd.reduce((s,r)=>s+(+r.TARIF_INACBG||0),0);
+  const tr=fd.reduce((s,r)=>s+(+r.TARIF_RS||0),0);
+  const los=fd.length?fd.reduce((s,r)=>s+(+r.LOS||0),0)/fd.length:0;
+  const sel=tr-ti;
+  const slCnt=[...new Set(fd.map(r=>r._SECLEVEL))].filter(v=>v&&v!=='?').length;
+  [{l:'Total Klaim',v:fd.length.toLocaleString('id-ID'),s:'pasien terpilih',ic:'🏷️',c:'#4f8ef7'},
+   {l:'Tarif INACBG',v:fmtRp(ti),s:'kumulatif',ic:'💰',c:'#4f8ef7'},
+   {l:'Tarif RS',v:fmtRp(tr),s:'kumulatif',ic:'🏥',c:'#f85149'},
+   {l:'Selisih RS−INACBG',v:(sel>=0?'+':'')+fmtRp(Math.abs(sel)),s:sel>=0?'RS lebih besar':'RS lebih kecil',ic:sel>=0?'📈':'📉',c:sel>=0?'#2ea043':'#f85149'},
+   {l:'Avg LOS',v:los.toFixed(1)+' hr',s:'per klaim',ic:'📅',c:'#2ea043'},
+   {l:'Security Level',v:slCnt+' level',s:'aktif',ic:'🔒',c:'#a371f7'},
+  ].forEach(d=>{
+    const el=document.createElement('div');el.className='mc';
+    el.innerHTML=`<div class="mc-bar" style="background:${d.c}40"></div><div class="mc-icon" style="background:${d.c}18">${d.ic}</div><div class="lbl">${d.l}</div><div class="val">${d.v}</div><div class="sub">${d.s}</div>`;
+    ma.appendChild(el);
+  });
+}
+
+function renderPivot(){
+  const fd=getFilt();
+  const{keys,sums,counts}=grp(fd,pvDim,'TARIF_INACBG');const{sums:sr}=grp(fd,pvDim,'TARIF_RS');const{avgs:los}=grp(fd,pvDim,'LOS');
+  document.getElementById('pvth').innerHTML=`<tr><th>${lbl(pvDim)}</th><th>Klaim</th><th>Tarif INACBG</th><th>Tarif RS</th><th>Selisih</th><th>Avg LOS</th></tr>`;
+  document.getElementById('pvtb').innerHTML=keys.map((k,i)=>{const sel=Math.round((sr[i]||0)-sums[i]);return`<tr><td class="b">${k}</td><td class="r">${counts[i]}</td><td class="r">${fmtRp(sums[i])}</td><td class="r">${fmtRp(sr[i]||0)}</td><td class="r ${sel>=0?'neg':'pos'}">${sel>=0?'↑':'↓'} ${fmtRp(Math.abs(sel))}</td><td class="r">${(los[i]||0).toFixed(1)} hr</td></tr>`}).join('');
+  const gt=sums.reduce((a,b)=>a+b,0),grs=sr.reduce((a,b)=>a+b,0),gc=counts.reduce((a,b)=>a+b,0),glos=fd.length?fd.reduce((s,r)=>s+(+r.LOS||0),0)/fd.length:0;
+  document.getElementById('pvtf').innerHTML=`<tr><td>Grand Total</td><td class="r">${gc}</td><td class="r">${fmtRp(gt)}</td><td class="r">${fmtRp(grs)}</td><td class="r ${grs-gt>=0?'neg':'pos'}">${fmtRp(grs-gt)}</td><td class="r">${glos.toFixed(1)} hr</td></tr>`;
+}
+
+function renderSecurity(fd){
+  const lv={};
+  fd.forEach(r=>{
+    const sl=r._SECLEVEL||'?';
+    if(!lv[sl])lv[sl]={cnt:0,losSum:0,losList:[],tarifIN:0,tarifRS:0};
+    lv[sl].cnt++;lv[sl].losSum+=(+r.LOS||0);lv[sl].losList.push(+r.LOS||0);
+    lv[sl].tarifIN+=(+r.TARIF_INACBG||0);lv[sl].tarifRS+=(+r.TARIF_RS||0);
+  });
+  const total=fd.length||1;
+  const ordK=[...SL_ORD.filter(k=>lv[k]),...Object.keys(lv).filter(k=>!SL_ORD.includes(k)&&k!=='?'),...(lv['?']?['?']:[])];
+
+  // Cards
+  const sc=document.getElementById('sl-cards');sc.innerHTML='';
+  ordK.forEach(sl=>{
+    const d=lv[sl];const avgLOS=d.cnt?d.losSum/d.cnt:0;const pct=Math.round(d.cnt/total*100);
+    const color=SL_COLOR[sl]||'#8b949e';
+    const card=document.createElement('div');card.className='slcard';
+    card.innerHTML=`<div class="sl-stripe" style="background:${color}"></div>
+      <div class="sl-lv" style="color:${color}">Security Level ${sl}</div>
+      <div style="display:flex;align-items:baseline;gap:4px"><div class="sl-num" style="color:${color}">${d.cnt.toLocaleString('id-ID')}</div><span class="sl-pct" style="color:${color}">(${pct}%)</span></div>
+      <div class="sl-detail">
+        <span>Avg LOS <strong style="color:${color}">${avgLOS.toFixed(1)} hr</strong></span>
+        <span>Min LOS <strong>${Math.min(...d.losList)} hr</strong></span>
+        <span>Max LOS <strong>${Math.max(...d.losList)} hr</strong></span>
+        <span>Tarif INACBG <strong>${fmtRp(d.tarifIN)}</strong></span>
+      </div>`;
+    sc.appendChild(card);
+  });
+
+  const chartK=ordK.filter(k=>k!=='?');
+  const slC=chartK.map(k=>SL_COLOR[k]||'#8b949e');
+  const slCA=chartK.map(k=>(SL_COLOR[k]||'#8b949e')+'b3');
+  const slCnts=chartK.map(k=>lv[k].cnt);
+  const slLOS=chartK.map(k=>+(lv[k].losSum/lv[k].cnt).toFixed(2));
+  const slIN=chartK.map(k=>Math.round(lv[k].tarifIN));
+  const slRS=chartK.map(k=>Math.round(lv[k].tarifRS));
+  const lvLabels=chartK.map(k=>'Level '+k);
+
+  // CS1
+  const t1=chartTypes.cs1;
+  dc('cs1');
+  const isCirc1=['pie','doughnut','polarArea'].includes(t1);
+  charts['cs1']=new Chart(document.getElementById('cs1'),{
+    type:t1==='area'?'line':t1,
+    data:{labels:lvLabels,datasets:[{label:'Klaim',data:slCnts,
+      backgroundColor:isCirc1?slCA:slCA,borderColor:isCirc1?slC:slC,
+      fill:t1==='area',tension:.35,borderWidth:isCirc1?0:1,borderRadius:t1==='bar'?5:0,borderSkipped:false,
+      pointRadius:t1==='line'||t1==='area'?4:0,pointBackgroundColor:slC}]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:isCirc1?10:{top:28,right:8}},
+      plugins:{legend:{display:isCirc1,position:'bottom',labels:{font:{size:10},color:TC,boxWidth:8,padding:10}},
+        datalabels:{display:true,anchor:isCirc1?'center':'end',align:isCirc1?'center':'top',offset:isCirc1?0:2,clip:false,
+          font:{size:10,weight:'700',family:'DM Mono, monospace'},
+          color:isCirc1?'#fff':'rgba(230,237,243,0.9)',
+          formatter:(v,ctx)=>{if(isCirc1){const total=ctx.dataset.data.reduce((a,b)=>a+b,0)||1;const p=Math.round(v/total*100);return p>=6?(p+'%\n'+v):''}return v}}},
+      scales:isCirc1?undefined:{x:{grid:{display:false},ticks:{font:{size:10},color:TC}},y:{grid:{color:GC},ticks:{font:{size:10},color:TC},border:{display:false}}}}
+  });
+
+  // CS2
+  const t2=chartTypes.cs2;
+  const isCirc2=['pie','doughnut','polarArea'].includes(t2);
+  dc('cs2');
+  charts['cs2']=new Chart(document.getElementById('cs2'),{
+    type:t2==='area'?'line':t2,
+    data:{labels:lvLabels,datasets:[{label:'Avg LOS',data:slLOS,
+      backgroundColor:isCirc2?slCA:slCA,borderColor:slC,
+      fill:t2==='area',tension:.35,borderWidth:isCirc2?0:1,borderRadius:t2==='bar'?5:0,borderSkipped:false,
+      pointRadius:t2==='line'||t2==='area'?4:0,pointBackgroundColor:slC}]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:28,right:8}},
+      plugins:{legend:{display:false},
+        datalabels:{display:true,anchor:'end',align:'top',offset:2,clip:false,font:{size:10,weight:'700',family:'DM Mono, monospace'},color:'rgba(230,237,243,0.9)',formatter:v=>v+' hr'}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:10},color:TC}},y:{grid:{color:GC},ticks:{font:{size:10},color:TC},border:{display:false}}}}
+  });
+
+  // CS3
+  const t3=chartTypes.cs3;
+  dc('cs3');
+  charts['cs3']=new Chart(document.getElementById('cs3'),{
+    type:t3==='area'?'line':t3,
+    data:{labels:lvLabels,datasets:[
+      {...makeDataset(t3,'Tarif INACBG',slIN,'#4f8ef7','#4f8ef7',0)},
+      {...makeDataset(t3,'Tarif RS',slRS,'#f85149','#f85149',1)}
+    ]},
+    options:chartOpts(t3,'TARIF_INACBG',lvLabels,true)
+  });
+
+  // Tabel
+  document.getElementById('slth').innerHTML=`<tr><th>Security Level</th><th>Total Klaim</th><th>% dari Total</th><th>Avg LOS</th><th>Min LOS</th><th>Max LOS</th><th>Total Tarif INACBG</th><th>Total Tarif RS</th><th>Selisih (RS−INACBG)</th><th>Avg Tarif per Klaim</th></tr>`;
+  document.getElementById('sltb').innerHTML=ordK.map(sl=>{
+    const d=lv[sl];const avgLOS=d.cnt?d.losSum/d.cnt:0;const pct=Math.round(d.cnt/total*100);
+    const color=SL_COLOR[sl]||'#8b949e';const sel=d.tarifRS-d.tarifIN;
+    const minL=Math.min(...d.losList),maxL=Math.max(...d.losList);
+    return`<tr>
+      <td class="b"><span class="slb" style="background:${color}18;color:${color};border:1px solid ${color}40">Level ${sl}</span></td>
+      <td class="r">${d.cnt.toLocaleString('id-ID')}</td>
+      <td class="r"><span style="display:inline-flex;align-items:center;gap:6px">${pct}%<span style="flex:1;height:6px;background:${color}25;border-radius:3px;min-width:50px;position:relative"><span style="position:absolute;left:0;top:0;height:6px;width:${pct}%;background:${color};border-radius:3px"></span></span></span></td>
+      <td class="r ${avgLOS>5?'neg':avgLOS>3?'neu':'pos'}">${avgLOS.toFixed(1)} hr</td>
+      <td class="r">${minL} hr</td><td class="r">${maxL} hr</td>
+      <td class="r">${fmtRp(d.tarifIN)}</td><td class="r">${fmtRp(d.tarifRS)}</td>
+      <td class="r ${sel>=0?'neg':'pos'}">${sel>=0?'↑':'↓'} ${fmtRp(Math.abs(sel))}</td>
+      <td class="r">${fmtRp(d.cnt?d.tarifIN/d.cnt:0)}</td>
+    </tr>`;
+  }).join('');
+  const gT=ordK.reduce((s,k)=>s+lv[k].cnt,0),gLOS=gT?ordK.reduce((s,k)=>s+lv[k].losSum,0)/gT:0;
+  const gIN=ordK.reduce((s,k)=>s+lv[k].tarifIN,0),gRS=ordK.reduce((s,k)=>s+lv[k].tarifRS,0);
+  document.getElementById('sltf').innerHTML=`<tr><td>Grand Total</td><td class="r">${gT.toLocaleString('id-ID')}</td><td class="r">100%</td><td class="r">${gLOS.toFixed(1)} hr</td><td class="r">—</td><td class="r">—</td><td class="r">${fmtRp(gIN)}</td><td class="r">${fmtRp(gRS)}</td><td class="r ${gRS-gIN>=0?'neg':'pos'}">${fmtRp(gRS-gIN)}</td><td class="r">${fmtRp(gT?gIN/gT:0)}</td></tr>`;
+}
+
+function renderDetail(fd){
+  const COLS=[
+    {k:'NAMA_PASIEN',lb:'Nama Pasien'},{k:'MRN',lb:'MRN'},{k:'SEP',lb:'SEP'},
+    {k:'KELAS_RAWAT',lb:'Kelas Rawat'},{k:'KELAS_RS',lb:'Kelas RS'},
+    {k:'ADMISSION_DATE',lb:'Tgl Masuk'},{k:'DISCHARGE_DATE',lb:'Tgl Keluar'},
+    {k:'LOS',lb:'LOS'},{k:'_SECLEVEL',lb:'Security Level'},
+    {k:'_DIAG_UTAMA',lb:'Diagnosa Utama'},{k:'_DIAG_SEK1',lb:'Diagnosa Sek. 1'},{k:'_DIAG_SEK2',lb:'Diagnosa Sek. 2'},
+    {k:'_PROC1',lb:'Tindakan 1'},{k:'_PROC2',lb:'Tindakan 2'},{k:'_PROC3',lb:'Tindakan 3'},
+    {k:'DESKRIPSI_INACBG',lb:'Deskripsi INACBG'},{k:'INACBG',lb:'Kode INACBG'},
+    {k:'DPJP',lb:'DPJP'},
+    {k:'TARIF_INACBG',lb:'Tarif INACBG'},{k:'TARIF_RS',lb:'Tarif RS'},{k:'TOTAL_TARIF',lb:'Total Tarif'},
+  ].filter(c=>allData[0]&&c.k in allData[0]);
+  document.getElementById('detth').innerHTML='<tr>'+COLS.map(c=>`<th>${c.lb}</th>`).join('')+'</tr>';
+  document.getElementById('dettb').innerHTML=fd.slice(0,300).map(r=>'<tr>'+COLS.map(c=>{
+    const v=r[c.k],isN=typeof v==='number';
+    let cell,cls='';
+    if(c.k==='_SECLEVEL'){const color=SL_COLOR[v]||'#8b949e';cell=`<span class="slb" style="background:${color}18;color:${color};border:1px solid ${color}40">Level ${v}</span>`;}
+    else if(c.k==='LOS'){cell=v+'<span style="font-size:10px;color:var(--text3);margin-left:3px">hr</span>';cls='r';}
+    else if(isN&&isTarif(c.k)){cell=fmtRp(v);cls='r';}
+    else if(['_DIAG_UTAMA','_DIAG_SEK1','_DIAG_SEK2','DESKRIPSI_INACBG'].includes(c.k)){cell=v??'-';cls='wrap';}
+    else{cell=v??'-';cls=isN?'r':'';}
+    return`<td class="${cls}">${cell}</td>`;
+  }).join('')+'</tr>').join('');
+}
+
+function sw(tab,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');
+  ['grafik','pivot','security','detail'].forEach(t=>{document.getElementById('tab-'+t).style.display=t===tab?'block':'none'});
+  const fd=getFilt();
+  if(tab==='pivot')renderPivot();
+  if(tab==='security')renderSecurity(fd);
+}
+</script>
+</body>
+</html>
